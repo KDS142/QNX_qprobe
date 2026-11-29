@@ -61,7 +61,7 @@ If you have access to a Linux host or WSL2, you can boot a live QNX 8.0 target u
 
 1. Clone the repository and configure your Python environment:
    ```bash
-   git clone https://github.com/your-username/QNX_qprobe.git
+   git clone https://github.com/KDS142/QNX_qprobe.git
    cd QNX_qprobe
 
    python -m venv .venv
@@ -99,7 +99,7 @@ In Linux, you rely on `/proc`, `ps`, `kill`, and `dmesg`. Press `/` in `qprobe` 
 ### Exercise 3.2: Process Termination & Safety Guards
 - **Type**: `kill -9 1`
 - **QNX Translation**: `slay -f 1`
-- **Notice the Safety Guard**: In Linux, PID 1 is `systemd`/`init`. In QNX, PID 1 is `procnto` (the microkernel itself!). `qprobe` detects PID $\le 10$ and displays an urgent red safety warning, preventing accidental kernel death.
+- **Notice the Safety Guard**: In Linux, PID 1 is `systemd`/`init`. In QNX, PID 1 is `procnto` (the microkernel itself!). `qprobe` detects PID ≤ 10 and displays an urgent red safety warning, preventing accidental kernel death.
 - **Type**: `kill 1420` (or `slay 1420`) to safely terminate standard user-space programs.
 
 ### Exercise 3.3: Inspecting Open File Descriptors
@@ -177,4 +177,4 @@ Congratulations! You have mastered the fundamentals of the QNX 8.0 microkernel a
 - Pinpointing real-time priority inversions and transitive blocking chains.
 - Demonstrating microkernel resilience through user-space fault isolation.
 
-Explore the codebase under [`core/`](file:///c:/CODING/VACATION%20PYTHON%20PRACTICE/Website%20dost/QNX_qprobe/core) to see how Paramiko, Textual, and regex parsers combine to deliver an enterprise-grade host tool for QNX developers.
+Explore the codebase under [`core/`](core/) to see how Paramiko, Textual, and regex parsers combine to deliver an enterprise-grade host tool for QNX developers.

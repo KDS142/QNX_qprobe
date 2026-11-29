@@ -28,7 +28,6 @@ Screen {
     height: 1;
     padding: 0 1;
     text-style: bold;
-    border-radius: 1;
 }
 
 .badge-live {
@@ -64,6 +63,15 @@ TabbedContent {
     background: #0d1117;
 }
 
+TabbedContent ContentSwitcher {
+    height: 1fr;
+}
+
+TabPane {
+    height: 1fr;
+    padding: 0;
+}
+
 ContentTab {
     text-style: bold;
     color: #8b949e;
@@ -82,8 +90,8 @@ ContentTab.-active {
     background: #8b1818;
     color: #ffffff;
     border: solid #f85149;
-    padding: 1 2;
-    margin: 1;
+    padding: 0 1;
+    margin: 0 1;
     text-style: bold;
 }
 
@@ -137,6 +145,11 @@ ContentTab.-active {
     height: 100%;
     border-right: solid #30363d;
     padding: 1;
+}
+
+#dev-table {
+    height: 1fr;
+    background: #0d1117;
 }
 
 #tab2-right-pane {
@@ -239,7 +252,7 @@ ContentTab.-active {
 }
 
 #output-drawer {
-    height: 8;
+    height: 6;
     border: solid #30363d;
     background: #0d1117;
     margin-top: 1;

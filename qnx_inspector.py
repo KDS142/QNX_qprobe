@@ -1,6 +1,5 @@
 """
-qnx-inspector: Agent Implementation Blueprint Entrypoint
-Terminal User Interface (TUI) for QNX SDP 8.0 Telemetry, Priority Inversion Detection,
+qprobe: Terminal User Interface (TUI) for QNX SDP 8.0 Telemetry, Priority Inversion Detection,
 and Linux-to-QNX Command Translation.
 """
 from __future__ import annotations
@@ -51,10 +50,10 @@ class QNXInspector(App):
         Binding("f1", "switch_tab('tab-threads')", "Threads & IPC (F1)", priority=True),
         Binding("f2", "switch_tab('tab-dev')", "/dev ResMgr (F2)", priority=True),
         Binding("f3", "switch_tab('tab-logs')", "slog2 Logs (F3)", priority=True),
-        Binding("slash", "focus_translator", "Translate ( / )", priority=True),
+        Binding("slash", "focus_translator", "Translate ( / )"),
         Binding("ctrl+d", "open_deployer", "Deploy (Ctrl+D)", priority=True),
         Binding("f5", "export_snapshot", "Export (F5)", priority=True),
-        Binding("question_mark", "open_help", "Help (?)", priority=True),
+        Binding("question_mark", "open_help", "Help (?)"),
         Binding("ctrl+c", "quit", "Quit (Ctrl+C)", priority=True),
     ]
 
@@ -203,6 +202,7 @@ class QNXInspector(App):
                 self.query_one("#header-threads", Label).update(f"Threads: {len(self.threads)}")
                 self._update_inversion_banner()
                 self._update_threads_table()
+                self._update_sandbox_status()
 
         # 3. /dev Resource Manager Map (pidin fds)
         _, raw_fds, _ = self.executor.exec_command("pidin fds")
@@ -222,6 +222,15 @@ class QNXInspector(App):
                 self.logs.extend(new_entries)
                 if self.has_active_screen:
                     self._append_logs(new_entries)
+
+    def _update_sandbox_status(self) -> None:
+        mock_threads = [t for t in self.threads if "mock_qnx_service" in t.name]
+        status_widget = self.query_one("#sandbox-status", Static)
+        if mock_threads:
+            pid = mock_threads[0].pid
+            status_widget.update(f"[bold green]Service: mock_qnx_service.sh | Status: RUNNING (PID {pid})[/]")
+        else:
+            status_widget.update("[bold red]Service: mock_qnx_service.sh | Status: TERMINATED (FAULT INJECTED)[/]")
 
     def _update_inversion_banner(self) -> None:
         banner = self.query_one("#inversion-banner", Static)

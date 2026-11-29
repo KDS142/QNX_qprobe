@@ -54,11 +54,11 @@ QNX_qprobe/
 ```
 
 ### Direct Module Pointers
-- **Transport Layer**: [`core/ssh_client.py`](file:///c:/CODING/VACATION%20PYTHON%20PRACTICE/Website%20dost/QNX_qprobe/core/ssh_client.py)
-- **Telemetry Parsers**: [`core/collectors.py`](file:///c:/CODING/VACATION%20PYTHON%20PRACTICE/Website%20dost/QNX_qprobe/core/collectors.py)
-- **Priority Inversion Analyzer**: [`core/analyzer.py`](file:///c:/CODING/VACATION%20PYTHON%20PRACTICE/Website%20dost/QNX_qprobe/core/analyzer.py)
-- **Command Translator**: [`core/translator.py`](file:///c:/CODING/VACATION%20PYTHON%20PRACTICE/Website%20dost/QNX_qprobe/core/translator.py)
-- **Diagnostic Exporter**: [`core/exporter.py`](file:///c:/CODING/VACATION%20PYTHON%20PRACTICE/Website%20dost/QNX_qprobe/core/exporter.py)
+- **Transport Layer**: [core/ssh_client.py](core/ssh_client.py)
+- **Telemetry Parsers**: [core/collectors.py](core/collectors.py)
+- **Priority Inversion Analyzer**: [core/analyzer.py](core/analyzer.py)
+- **Command Translator**: [core/translator.py](core/translator.py)
+- **Diagnostic Exporter**: [core/exporter.py](core/exporter.py)
 
 ---
 
@@ -73,7 +73,7 @@ QNX_qprobe/
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/QNX_qprobe.git
+git clone https://github.com/KDS142/QNX_qprobe.git
 cd QNX_qprobe
 
 # Create and activate virtual environment

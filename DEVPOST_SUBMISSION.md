@@ -1,6 +1,7 @@
 # Devpost Submission: qprobe
 
-**Repository:** [https://github.com/your-username/QNX_qprobe](https://github.com/your-username/QNX_qprobe)  
+**Repository:** [https://github.com/KDS142/QNX_qprobe](https://github.com/KDS142/QNX_qprobe)  
+**Codelab URL:** [https://github.com/KDS142/QNX_qprobe/blob/main/CODELAB.md](https://github.com/KDS142/QNX_qprobe/blob/main/CODELAB.md)  
 **Track:** Developer Tooling & Host Tools  
 **Tagline:** Real-time microkernel telemetry, priority inversion detection, and Linux-to-QNX command translator for QNX SDP 8.0 targets.
 
@@ -25,7 +26,7 @@ We built **qprobe** to give developers an intuitive, modern terminal console tha
 - **Live Thread, IPC & Priority Inversion Monitor (F1)**: Continuously polls `pidin` to track thread scheduling policies (FIFO/Round-Robin), priorities, and detect dangerous `REPLY` blocking chains. Automatically highlights client-server priority inversion pairs and traces multi-hop transitive chains.
 - **/dev Resource Manager Explorer & Fault Isolation Sandbox (F2)**: Maps `/dev` nodes to user-space server PIDs. Features an interactive Fault Isolation Sandbox allowing engineers to terminate and restart services (e.g., `mock_qnx_service.sh`) to observe that `procnto` remains completely unaffected.
 - **Structured System Log Stream (F3)**: Real-time, severity-filtered (`ALL`, `WARNING+`, `ERROR`) log viewer for QNX's `slog2info` system with automatic deduplication across poll intervals.
-- **Interactive Linux-to-QNX Command Translator (Dock)**: An always-accessible command bar (`/`) with 17 regex mappings. Typing `ps aux`, `kill -9`, `lsof -p 1`, or `dmesg` displays the native QNX equivalent and microkernel architectural explanations, backed by safety guards that block termination of critical PIDs ($\le 10$, `procnto`, `sshd`).
+- **Interactive Linux-to-QNX Command Translator (Dock)**: An always-accessible command bar (`/`) with 17 regex mappings. Typing `ps aux`, `kill -9`, `lsof -p 1`, or `dmesg` displays the native QNX equivalent and microkernel architectural explanations, backed by safety guards that block termination of critical PIDs (≤ 10, `procnto`, `sshd`).
 - **Remote Priority Deployer (Ctrl+D) & Snapshot Exporter (F5)**: SFTP upload and `on -p` priority launcher modal, plus instant generation of diagnostic bundles (`qnx_report_<timestamp>.md` and `.json`).
 - **Offline Demo Mode (`--demo`)**: Replays captured QNX 8.0 QEMU telemetry fixtures with full simulation of commands, service restarts, and priority inversions without needing external hardware.
 
@@ -64,7 +65,7 @@ We built **qprobe** to give developers an intuitive, modern terminal console tha
 
 ## 🏆 Accomplishments That We're Proud Of
 
-1. **Transitive Inversion Resolution**: We did not stop at single-hop priority inversions; our analyzer traces multi-hop blocking chains ($A \rightarrow B \rightarrow C$) with cycle prevention.
+1. **Transitive Inversion Resolution**: We did not stop at single-hop priority inversions; our analyzer traces multi-hop blocking chains (`A ➔ B ➔ C`) with cycle prevention.
 2. **Interactive TUI Responsiveness**: All remote executions and file transfers are offloaded via `asyncio.to_thread`, ensuring the TUI never stutters during slow network calls.
 3. **Zero-Setup Demonstration**: Anyone can run `python qnx_inspector.py --demo` and immediately experience a realistic QNX 8.0 debugging session with zero external setup.
 4. **Comprehensive Documentation & Codelab**: Authored [CODELAB.md](CODELAB.md) — a complete hands-on tutorial titled *"From Linux to QNX 8.0 Microkernel Inspection with qprobe"*.
@@ -75,7 +76,7 @@ We built **qprobe** to give developers an intuitive, modern terminal console tha
 
 ### Installation
 ```bash
-git clone https://github.com/your-username/QNX_qprobe.git
+git clone https://github.com/KDS142/QNX_qprobe.git
 cd QNX_qprobe
 python -m venv .venv
 # On Windows:

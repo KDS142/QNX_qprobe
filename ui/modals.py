@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Optional
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, RadioButton, RadioSet, Static
@@ -10,6 +11,11 @@ from textual.widgets import Button, Input, Label, RadioButton, RadioSet, Static
 
 class DeployModal(ModalScreen[Optional[dict]]):
     """Modal for SFTP upload and on -p real-time priority execution."""
+
+    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
 
     def compose(self) -> ComposeResult:
         with Container(classes="modal-dialog"):
@@ -33,6 +39,9 @@ class DeployModal(ModalScreen[Optional[dict]]):
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "btn-deploy":
             file_path = self.query_one("#deploy-file", Input).value.strip()
+            if not file_path:
+                self.notify("Please enter a valid file path.", severity="warning")
+                return
             prio_str = self.query_one("#deploy-prio", Input).value.strip()
             policy_fifo = self.query_one("#policy-fifo", RadioButton).value
 
@@ -57,6 +66,11 @@ class DeployModal(ModalScreen[Optional[dict]]):
 
 class ConfirmSlayModal(ModalScreen[bool]):
     """Confirmation modal for slaying/terminating a remote QNX process."""
+
+    BINDINGS = [Binding("escape", "cancel", "Abort")]
+
+    def action_cancel(self) -> None:
+        self.dismiss(False)
 
     def __init__(self, target: str, is_dangerous: bool = False, warning: str = ""):
         super().__init__()
@@ -91,6 +105,11 @@ class ConfirmSlayModal(ModalScreen[bool]):
 
 class HelpModal(ModalScreen[None]):
     """Help and keybindings overview."""
+
+    BINDINGS = [Binding("escape", "cancel", "Close")]
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
 
     def compose(self) -> ComposeResult:
         with Container(classes="modal-dialog"):

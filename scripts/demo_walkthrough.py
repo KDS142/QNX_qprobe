@@ -123,7 +123,7 @@ def step_4_fault_isolation(executor: DemoExecutor):
 def main():
     console.print(
         Panel.fit(
-            "[bold white]qnx-inspector: 2-Minute Demo Video Walkthrough[/bold white]\n"
+            "[bold white]qprobe: 2-Minute Demo Video Walkthrough[/bold white]\n"
             "[cyan]QNX Global Hackathon 2026 Developer Tooling & Host Tools[/cyan]",
             border_style="bright_blue",
         )

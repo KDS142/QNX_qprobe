@@ -76,3 +76,19 @@ def test_qnx_inspector_telemetry_flow():
         )
         assert os.path.exists(md_path)
         assert os.path.exists(json_path)
+
+
+def test_stylesheet_parses_cleanly():
+    """Verify ui/styles.tcss contains only valid Textual CSS properties."""
+    from textual.css.stylesheet import Stylesheet
+
+    css_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "ui",
+        "styles.tcss",
+    )
+    stylesheet = Stylesheet()
+    with open(css_path, "r", encoding="utf-8") as f:
+        stylesheet.add_source(f.read())
+    stylesheet.parse()
+    assert len(stylesheet.rules) > 0
