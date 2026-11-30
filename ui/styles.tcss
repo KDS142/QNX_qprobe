@@ -72,15 +72,39 @@ TabPane {
     padding: 0;
 }
 
-ContentTab {
-    text-style: bold;
-    color: #8b949e;
-    padding: 0 2;
+#main-tabs Tabs {
+    background: #0d1117;
 }
 
-ContentTab.-active {
+#main-tabs ContentTab {
+    color: #8b949e;
+    background: transparent;
+    padding: 0 2;
+    text-style: bold;
+}
+
+#main-tabs ContentTab:hover {
+    color: #c9d1d9;
+    background: transparent;
+}
+
+#main-tabs ContentTab.-active,
+#main-tabs Tabs:focus ContentTab.-active {
     color: #58a6ff;
-    border-bottom: heavy #58a6ff;
+    background: transparent;
+    text-style: bold;
+}
+
+#main-tabs Underline > .underline--bar {
+    color: #58a6ff;
+    background: #30363d;
+}
+
+Horizontal Button {
+    height: 1;
+    min-width: 8;
+    padding: 0 2;
+    border: none;
 }
 
 /* Priority Inversion Alert Banner */

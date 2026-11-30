@@ -9,7 +9,7 @@ import asyncio
 import os
 import sys
 from typing import Optional, Set
-
+from textual.binding import Binding
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical
@@ -24,6 +24,8 @@ from textual.widgets import (
     Static,
     TabbedContent,
     TabPane,
+    Tabs,
+    Tab,
 )
 
 from core.analyzer import detect_priority_inversions
@@ -47,15 +49,19 @@ class QNXInspector(App):
     CSS_PATH = "ui/styles.tcss"
 
     BINDINGS = [
-        Binding("f1", "switch_tab('tab-threads')", "Threads & IPC (F1)", priority=True),
-        Binding("f2", "switch_tab('tab-dev')", "/dev ResMgr (F2)", priority=True),
-        Binding("f3", "switch_tab('tab-logs')", "slog2 Logs (F3)", priority=True),
-        Binding("slash", "focus_translator", "Translate ( / )"),
-        Binding("ctrl+d", "open_deployer", "Deploy (Ctrl+D)", priority=True),
-        Binding("f5", "export_snapshot", "Export (F5)", priority=True),
-        Binding("question_mark", "open_help", "Help (?)"),
-        Binding("ctrl+c", "quit", "Quit (Ctrl+C)", priority=True),
-    ]
+    Binding("f1", "switch_tab('threads')", "Threads"),
+    Binding("f2", "switch_tab('dev')", "/dev Managers"),
+    Binding("f3", "switch_tab('logs')", "slog2info"),
+    Binding("1", "switch_tab('threads')", "Tab 1"),
+    Binding("2", "switch_tab('dev')", "Tab 2"),
+    Binding("3", "switch_tab('logs')", "Tab 3"),
+    Binding("slash", "focus_translator", "Focus Translator"),
+    Binding("ctrl+d", "open_deployer", "Deploy & Run", priority=True),
+    Binding("f5", "export_snapshot", "Export Snapshot"),
+    Binding("ctrl+e", "export_snapshot", "Export Snapshot"),
+    Binding("question_mark", "open_help", "Help"),
+    Binding("ctrl+c", "quit", "Quit", priority=True),
+]
 
     def __init__(
         self,
@@ -182,6 +188,9 @@ class QNXInspector(App):
         if self.enable_polling:
             self.set_interval(1.5, self.refresh_telemetry)
 
+        self.query_one("#main-tabs Tabs", Tabs).can_focus = False
+        self.query_one("#threads-table", DataTable).focus()
+ 
     def refresh_telemetry(self) -> None:
         """Fetches remote telemetry via SSH or Demo executor and updates widgets."""
         # 1. Hardware & Kernel Info (pidin info)
@@ -348,7 +357,16 @@ class QNXInspector(App):
     # Keybinding Handlers
     def action_switch_tab(self, tab_id: str) -> None:
         tabs = self.query_one("#main-tabs", TabbedContent)
-        tabs.active = tab_id
+        panes = list(tabs.query(TabPane))
+        if any(pane.id == tab_id for pane in panes):
+            tabs.active = tab_id
+            return
+        index_map = {"1": 0, "threads": 0, "2": 1, "dev": 1, "3": 2, "logs": 2}
+        index = index_map.get(tab_id)
+        if index is not None and 0 <= index < len(panes):
+            pane_id = panes[index].id
+            if pane_id is not None:
+                tabs.active = pane_id
 
     def action_focus_translator(self) -> None:
         self.query_one("#translator-input", Input).focus()
@@ -426,7 +444,7 @@ class QNXInspector(App):
 
             # Check if confirmation needed
             if translation.requires_confirm:
-                async def handle_confirm(confirmed: bool) -> None:
+                async def handle_confirm(confirmed: bool|None) -> None:
                     if confirmed:
                         drawer.write(f"[dim]Executing: {qnx_cmd}...[/]")
                         code, out, err = await asyncio.to_thread(self.executor.exec_command, qnx_cmd)
