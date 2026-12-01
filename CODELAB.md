@@ -1,7 +1,7 @@
 # From Linux to QNX 8.0 Microkernel Inspection with qprobe
 
 > **QNX Global Hackathon 2026 Codelab**  
-> *A Hands-On Developer Guide for Transitioning from Linux to the QNX SDP 8.0 Real-Time Microkernel.*
+> _A Hands-On Developer Guide for Transitioning from Linux to the QNX SDP 8.0 Real-Time Microkernel._
 
 ---
 
@@ -46,20 +46,21 @@ If you have access to a Linux host or WSL2, you can boot a live QNX 8.0 target u
    ```
 5. In the QEMU console, if passwordless SSH requires disabling PAM:
    ```sh
-   sshd -o UsePAM=no
+   sshd -o UsePAM=no212
    ```
 6. From your host, test connectivity:
    ```bash
    ssh -p 2222 -i ~/.ssh/id_ed25519 root@localhost "pidin info"
    ```
 
-*(Note: If you do not have QEMU or a QNX license right now, you can complete every step of this codelab using `qprobe --demo`!)*
+_(Note: If you do not have QEMU or a QNX license right now, you can complete every step of this codelab using `qprobe --demo`!)_
 
 ---
 
 ## 🚀 Step 2: Installing and Launching qprobe
 
 1. Clone the repository and configure your Python environment:
+
    ```bash
    git clone https://github.com/KDS142/QNX_qprobe.git
    cd QNX_qprobe
@@ -92,22 +93,26 @@ Observe the top status bar: It displays the target OS version, architecture, CPU
 In Linux, you rely on `/proc`, `ps`, `kill`, and `dmesg`. Press `/` in `qprobe` to jump into the bottom Command Translator dock and try these commands:
 
 ### Exercise 3.1: Process & Thread Inspection
+
 - **Type**: `ps aux`
 - **QNX Translation**: `pidin -F "%a %b %N %p %J %M"`
 - **Why?**: Linux treats threads as tasks sharing memory; QNX is fundamentally thread-centric. `pidin` directly queries `procnto` for thread priorities (`%p`), blocking states (`%J`), and memory segments (`%M`).
 
 ### Exercise 3.2: Process Termination & Safety Guards
+
 - **Type**: `kill -9 1`
 - **QNX Translation**: `slay -f 1`
 - **Notice the Safety Guard**: In Linux, PID 1 is `systemd`/`init`. In QNX, PID 1 is `procnto` (the microkernel itself!). `qprobe` detects PID ≤ 10 and displays an urgent red safety warning, preventing accidental kernel death.
 - **Type**: `kill 1420` (or `slay 1420`) to safely terminate standard user-space programs.
 
 ### Exercise 3.3: Inspecting Open File Descriptors
+
 - **Type**: `lsof -p 1`
 - **QNX Translation**: `pidin -p 1 fds`
 - **Why?**: In QNX, open files are not simple kernel VFS entries; they are message-passing connections to user-space Resource Managers (like `/dev/shmem` or `/dev/io-sock`).
 
 ### Exercise 3.4: Reading System Logs
+
 - **Type**: `dmesg`
 - **QNX Translation**: `slog2info -S`
 - **Why?**: QNX does not have a kernel ring buffer. Instead, it utilizes `slogger2`, a lock-free shared-memory structured logging daemon that isolates process log buffers.
@@ -119,11 +124,13 @@ In Linux, you rely on `/proc`, `ps`, `kill`, and `dmesg`. Press `/` in `qprobe` 
 Priority inversion is one of the most dangerous bugs in real-time systems (it famously crippled the Mars Pathfinder spacecraft in 1997).
 
 ### How it happens in QNX:
+
 1. Thread **A** (High Priority, e.g., `25f`) sends a message (`MsgSend`) to Server **B** (Low Priority, e.g., `10r`).
 2. Thread **A** enters the **`REPLY`** state, blocking until Server **B** finishes processing and replies (`MsgReply`).
 3. If Server **B** does not boost its priority (via priority inheritance), medium-priority threads (`15r`) can preempt Server **B**, starving Thread **A**!
 
 ### Observing it in qprobe:
+
 1. Press `F1` to view **Tab 1: Threads & IPC**.
 2. Notice the prominent red **CRITICAL PRIORITY INVERSION DETECTED** banner.
 3. Client thread `telemetry_collector` (PID 1500, Priority `25f`) is in state `REPLY` blocked on `sensor_aggregator` (PID 1200, Priority `10r`).
@@ -139,6 +146,7 @@ Priority inversion is one of the most dangerous bugs in real-time systems (it fa
 In Linux, a bug or crash in a graphics driver or network stack causes a **Kernel Panic**, freezing the entire machine. In QNX, drivers run in user-space memory partitions.
 
 ### Hands-on Test:
+
 1. Press `F2` to switch to **Tab 2: /dev Resource Managers**.
 2. The left pane shows `/dev` nodes mapped to user-space server PIDs (`/dev/io-sock`, `/dev/ser1`, `/dev/mock_service`).
 3. In the right pane (**Fault Isolation Sandbox**), click **"Inject Fault (Kill Service)"**.
@@ -172,6 +180,7 @@ In Linux, a bug or crash in a graphics driver or network stack causes a **Kernel
 ## 🎓 Conclusion & Next Steps
 
 Congratulations! You have mastered the fundamentals of the QNX 8.0 microkernel architecture:
+
 - Navigating user-space drivers vs monolithic modules.
 - Translating common Linux utilities to native `pidin`, `slay`, and `slog2info` commands.
 - Pinpointing real-time priority inversions and transitive blocking chains.

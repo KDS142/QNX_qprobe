@@ -49,16 +49,16 @@ class QNXInspector(App):
     CSS_PATH = "ui/styles.tcss"
 
     BINDINGS = [
-    Binding("f1", "switch_tab('threads')", "Threads"),
-    Binding("f2", "switch_tab('dev')", "/dev Managers"),
-    Binding("f3", "switch_tab('logs')", "slog2info"),
+    Binding("f1", "switch_tab('threads')", "Threads", priority=True),
+    Binding("f2", "switch_tab('dev')", "/dev Managers", priority=True),
+    Binding("f3", "switch_tab('logs')", "slog2info", priority=True),
     Binding("1", "switch_tab('threads')", "Tab 1"),
     Binding("2", "switch_tab('dev')", "Tab 2"),
     Binding("3", "switch_tab('logs')", "Tab 3"),
     Binding("slash", "focus_translator", "Focus Translator"),
     Binding("ctrl+d", "open_deployer", "Deploy & Run", priority=True),
-    Binding("f5", "export_snapshot", "Export Snapshot"),
-    Binding("ctrl+e", "export_snapshot", "Export Snapshot"),
+    Binding("f5", "export_snapshot", "Export Snapshot", priority=True),
+    Binding("ctrl+e", "export_snapshot", "Export Snapshot", priority=True),
     Binding("question_mark", "open_help", "Help"),
     Binding("ctrl+c", "quit", "Quit", priority=True),
 ]
@@ -358,15 +358,19 @@ class QNXInspector(App):
     def action_switch_tab(self, tab_id: str) -> None:
         tabs = self.query_one("#main-tabs", TabbedContent)
         panes = list(tabs.query(TabPane))
+        target_id: Optional[str] = None
         if any(pane.id == tab_id for pane in panes):
-            tabs.active = tab_id
-            return
-        index_map = {"1": 0, "threads": 0, "2": 1, "dev": 1, "3": 2, "logs": 2}
-        index = index_map.get(tab_id)
-        if index is not None and 0 <= index < len(panes):
-            pane_id = panes[index].id
-            if pane_id is not None:
-                tabs.active = pane_id
+            target_id = tab_id
+        else:
+            index_map = {"1": 0, "threads": 0, "2": 1, "dev": 1, "3": 2, "logs": 2}
+            index = index_map.get(tab_id)
+            if index is not None and 0 <= index < len(panes):
+                target_id = panes[index].id
+
+        if target_id is not None:
+            if self.focused is not None and tabs in self.focused.ancestors:
+                self.set_focus(None)
+            tabs.active = target_id
 
     def action_focus_translator(self) -> None:
         self.query_one("#translator-input", Input).focus()
